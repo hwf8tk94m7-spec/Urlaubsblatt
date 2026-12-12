@@ -13,10 +13,15 @@
 <style>
 /* Layout: Jahreswahl, Kontostand mit Rechnung, Eintragen + Liste, Jahreskalender */
 :root{--bg:#f3f6f7;--card:#fff;--fg:#14262d;--muted:#556a72;--line:#d5dfe2;--accent:#0b6e7f;--on-accent:#fff;--vac:#0b6e7f;--hol:#f4d58a;--on-hol:#473300;--bad:#b3382c;--off:#e6ecee;
---display:'Space Grotesk',system-ui,sans-serif;--body:'Inter',system-ui,sans-serif}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e171b;--card:#162329;--fg:#e4eef0;--muted:#97adb4;--line:#2a3c43;--accent:#52c0d1;--on-accent:#062228;--vac:#52c0d1;--hol:#6d5518;--on-hol:#ffeab0;--bad:#ff8a7c;--off:#213137;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#0e171b;--card:#162329;--fg:#e4eef0;--muted:#97adb4;--line:#2a3c43;--accent:#52c0d1;--on-accent:#062228;--vac:#52c0d1;--hol:#6d5518;--on-hol:#ffeab0;--bad:#ff8a7c;--off:#213137;color-scheme:dark}
+--sl:34%;--ss:80%;--display:'Space Grotesk',system-ui,sans-serif;--body:'Inter',system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e171b;--card:#162329;--fg:#e4eef0;--muted:#97adb4;--line:#2a3c43;--accent:#52c0d1;--on-accent:#062228;--vac:#52c0d1;--hol:#6d5518;--on-hol:#ffeab0;--bad:#ff8a7c;--off:#213137;--sl:60%;--ss:70%;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e171b;--card:#162329;--fg:#e4eef0;--muted:#97adb4;--line:#2a3c43;--accent:#52c0d1;--on-accent:#062228;--vac:#52c0d1;--hol:#6d5518;--on-hol:#ffeab0;--bad:#ff8a7c;--off:#213137;--sl:60%;--ss:70%;color-scheme:dark}
 *{box-sizing:border-box}
+html{overflow-x:hidden;max-width:100%;-webkit-text-size-adjust:100%}
+body{overflow-x:hidden;max-width:100%;overscroll-behavior-x:none}
+html,body{touch-action:pan-y pinch-zoom}
+main,section,details,form,.cols,.balance,.cal,.month{max-width:100%}
+input[type=file]{max-width:100%;font-size:14px}
 body{background:var(--bg);color:var(--fg);font:15px/1.5 var(--body);font-variant-numeric:tabular-nums}
 main{max-width:960px;margin:0 auto;padding-block:20px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
 h1,h2,h3{font-family:var(--display);margin:0;line-height:1.2}
@@ -33,8 +38,11 @@ section,details{background:var(--card);border:1px solid var(--line);border-radiu
 .balance{display:flex;flex-wrap:wrap;gap:20px 24px;width:100%;height:auto;overflow-wrap:anywhere}
 .balance>*{min-width:0;max-width:100%}
 .balance>.sum{flex:1 1 200px}
-.big{font:700 76px/1 var(--display);color:var(--accent)}
-.big.neg{color:var(--bad)}
+.big{font:700 76px/1 var(--display);color:hsl(var(--h,190) var(--ss) var(--sl))}
+.meter{height:10px;border-radius:5px;background:var(--off);margin:12px 0 4px;overflow:hidden}
+.meter i{display:block;height:100%;border-radius:5px;background:hsl(var(--h,190) var(--ss) var(--sl));width:var(--w,0%)}
+.scale{height:6px;border-radius:3px;background:linear-gradient(90deg,hsl(0 var(--ss) var(--sl)),hsl(60 var(--ss) var(--sl)),hsl(120 var(--ss) var(--sl)));margin-top:10px}
+.scale+div{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
 .muted{color:var(--muted)}
 .ledger{flex:2 1 280px}
 .row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;padding:5px 0;border-bottom:1px solid var(--line)}
@@ -55,8 +63,8 @@ input{background:var(--bg);border:1px solid var(--line);border-radius:6px;paddin
 .pick:focus-within{outline:2px solid var(--accent)}
 @media (max-width:480px){#form{grid-template-columns:minmax(0,1fr)}}
 ul{list-style:none;margin:0;padding:0}
-li{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)}
-li>div{min-width:0;overflow-wrap:anywhere}
+li{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)}
+li>div:first-child{flex:1 1 150px;min-width:0;overflow-wrap:anywhere}
 li small{display:block;color:var(--muted)}
 li .right{display:flex;gap:10px;align-items:center;white-space:nowrap}
 .cal{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:18px}
@@ -82,7 +90,7 @@ input{font-size:16px!important}
 </header>
 <div id="status" class="muted" role="status">Deine Einträge werden geladen …</div>
 <section class="balance">
-  <div class="sum"><h2 id="restTitle">Resturlaub</h2><div class="big" id="rest">–</div><div class="muted" id="restSub"></div></div>
+  <div class="sum"><h2 id="restTitle">Resturlaub</h2><div class="big" id="rest">–</div><div class="muted" id="restSub"></div><div class="meter" aria-hidden="true"><i id="meterFill"></i></div><div class="scale" aria-hidden="true"></div><div><span>0 Tage</span><span>30 Tage</span></div></div>
   <div class="ledger" id="ledger"></div>
   <div class="note" id="hint" hidden></div>
 </section>
@@ -192,7 +200,10 @@ function render(){
  $('add').disabled=$('save').disabled=!ready;
  const all=accounts(entries,cfg,lastYear(),today),a=all[year];
  $('restTitle').textContent='Resturlaub '+year+(year===curYear?' (aktuelles Jahr)':'');
- $('rest').textContent=ready&&a?a.rest:'–';$('rest').className='big'+(a&&a.rest<0?' neg':'');
+ $('rest').textContent=ready&&a?a.rest:'–';$('rest').className='big';
+ const hue=ready&&a?Math.round(Math.max(0,Math.min(30,a.rest))/30*120):120;
+ for(const id of ['rest','meterFill']){$(id).style.setProperty('--h',hue)}
+ $('meterFill').style.setProperty('--w',(ready&&a?Math.max(0,Math.min(30,a.rest))/30*100:0)+'%');
  $('restSub').textContent='Tage noch frei verplanbar';
  const L=$('ledger');L.replaceChildren();
  const row=(k,v,cls)=>{const tr=el('div',null,cls?'row '+cls:'row');tr.append(el('span',k),el('span',ready?v:'–'));L.append(tr)};
