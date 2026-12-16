@@ -13,9 +13,9 @@
 <style>
 /* Layout: Jahreswahl, Kontostand mit Rechnung, Eintragen + Liste, Jahreskalender */
 :root{--bg:#f3f6f7;--card:#fff;--fg:#14262d;--muted:#556a72;--line:#d5dfe2;--accent:#0b6e7f;--on-accent:#fff;--vac:#0b6e7f;--hol:#f4d58a;--on-hol:#473300;--bad:#b3382c;--off:#e6ecee;
---sl:34%;--ss:80%;--display:'Space Grotesk',system-ui,sans-serif;--body:'Inter',system-ui,sans-serif}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e171b;--card:#162329;--fg:#e4eef0;--muted:#97adb4;--line:#2a3c43;--accent:#52c0d1;--on-accent:#062228;--vac:#52c0d1;--hol:#6d5518;--on-hol:#ffeab0;--bad:#ff8a7c;--off:#213137;--sl:60%;--ss:70%;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#0e171b;--card:#162329;--fg:#e4eef0;--muted:#97adb4;--line:#2a3c43;--accent:#52c0d1;--on-accent:#062228;--vac:#52c0d1;--hol:#6d5518;--on-hol:#ffeab0;--bad:#ff8a7c;--off:#213137;--sl:60%;--ss:70%;color-scheme:dark}
+--sick:#c0392b;--abs:#2e8b4a;--sl:34%;--ss:80%;--display:'Space Grotesk',system-ui,sans-serif;--body:'Inter',system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e171b;--card:#162329;--fg:#e4eef0;--muted:#97adb4;--line:#2a3c43;--accent:#52c0d1;--on-accent:#062228;--vac:#52c0d1;--hol:#6d5518;--on-hol:#ffeab0;--bad:#ff8a7c;--off:#213137;--sick:#e0574a;--abs:#3fae63;--sl:60%;--ss:70%;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e171b;--card:#162329;--fg:#e4eef0;--muted:#97adb4;--line:#2a3c43;--accent:#52c0d1;--on-accent:#062228;--vac:#52c0d1;--hol:#6d5518;--on-hol:#ffeab0;--bad:#ff8a7c;--off:#213137;--sick:#e0574a;--abs:#3fae63;--sl:60%;--ss:70%;color-scheme:dark}
 *{box-sizing:border-box}
 html{overflow-x:hidden;max-width:100%;-webkit-text-size-adjust:100%}
 body{overflow-x:hidden;max-width:100%;overscroll-behavior-x:none}
@@ -73,6 +73,9 @@ li .right{display:flex;gap:10px;align-items:center;white-space:nowrap}
 .month button{padding:3px 0;border:1px solid transparent;border-radius:4px;background:transparent;line-height:1.4}
 .month .we{color:var(--muted);background:var(--off)}
 .month .hol{background:var(--hol);color:var(--on-hol)}
+.month .sick{background:var(--sick);color:#fff;font-weight:600}
+.month .abs{background:var(--abs);color:#fff;font-weight:600}
+.month button{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation}
 .month .vac{background:var(--vac);color:var(--on-accent);font-weight:600}
 .month .today{border-color:var(--fg);border-width:2px}
 .month .sel{outline:2px dashed var(--accent)}
@@ -80,6 +83,15 @@ li .right{display:flex;gap:10px;align-items:center;white-space:nowrap}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
 summary{font:700 15px var(--display);cursor:pointer}
 details>*:not(summary){margin-top:12px}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.tile h2{margin-bottom:4px}
+.num{font:700 44px/1.1 var(--display)}
+.menu{position:fixed;z-index:20;display:flex;flex-direction:column;gap:8px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;box-shadow:0 8px 28px rgba(0,0,0,.28)}
+.menu .t{font-size:12px;color:var(--muted);white-space:nowrap}
+.menu .opts{display:flex;gap:14px}
+.menu .opts button{width:52px;height:52px;border-radius:50%;border:0;padding:0;font:700 22px var(--display);color:#fff}
+.menu .k{background:var(--sick)}.menu .a{background:var(--abs)}
+.menu .rm{font-size:13px;padding:5px 10px}
 @media (max-width:700px){.cols{grid-template-columns:minmax(0,1fr)}}
 input{font-size:16px!important}
 </style>
@@ -107,9 +119,13 @@ input{font-size:16px!important}
   </section>
   <section><h2 id="listTitle">Einträge</h2><ul id="list"></ul></section>
 </div>
+<section class="tiles" aria-label="Krankheit und Abwesenheit">
+  <div class="tile"><h2>Krankheit</h2><div class="num" id="cntK" style="color:var(--sick)">0</div><div class="muted" id="subK"></div></div>
+  <div class="tile"><h2>Abwesenheit</h2><div class="num" id="cntA" style="color:var(--abs)">0</div><div class="muted" id="subA"></div></div>
+</section>
 <section>
   <h2 id="calTitle">Kalender</h2>
-  <div class="legend"><span><i style="background:var(--vac)"></i>Urlaub</span><span><i style="background:var(--hol)"></i>Feiertag / frei</span><span><i style="background:var(--off)"></i>Wochenende</span><span class="muted">Tipp: erst den ersten, dann den letzten Tag antippen.</span></div>
+  <div class="legend"><span><i style="background:var(--vac)"></i>Urlaub</span><span><i style="background:var(--hol)"></i>Feiertag / frei</span><span><i style="background:var(--sick)"></i>Krank</span><span><i style="background:var(--abs)"></i>Abwesend</span><span><i style="background:var(--off)"></i>Wochenende</span><span class="muted">Tippen: Urlaubszeitraum wählen. Lange drücken: Krank oder Abwesend markieren.</span></div>
   <div class="cal" id="cal"></div>
 </section>
 <details><summary id="holTitle">Feiertage</summary><ul id="hols"></ul></details>
@@ -142,8 +158,8 @@ function holidays(y){if(cache[y])return cache[y];const e=easter(y),h={};
 const isWeekend=s=>[0,6].includes(D(s).getUTCDay());
 const isWorkday=s=>!isWeekend(s)&&!holidays(+s.slice(0,4))[s];
 function range(a,b){const r=[];for(let s=a;s<=b&&r.length<800;s=addDays(s,1))r.push(s);return r}
-function accounts(entries,cfg,lastYear,today){
- const days=[...new Set(entries.flatMap(e=>range(e.from,e.to).filter(isWorkday)))].sort();
+function accounts(entries,cfg,lastYear,today,marks={}){
+ const days=[...new Set(entries.flatMap(e=>range(e.from,e.to).filter(d=>isWorkday(d)&&!marks[d])))].sort();
  const out={};let carry=cfg.initialCarry;
  for(let y=cfg.startYear;y<=lastYear;y++){
   let carryLeft=carry,own=ANNUAL,taken=0,planned=0;
@@ -162,17 +178,20 @@ const now=new Date(),today=iso(new Date(Date.UTC(now.getFullYear(),now.getMonth(
 const fmt=s=>D(s).toLocaleDateString('de-DE',{timeZone:'UTC',day:'2-digit',month:'2-digit',year:'numeric'});
 const wd=s=>D(s).toLocaleDateString('de-DE',{timeZone:'UTC',weekday:'short'});
 const tage=n=>n+(Math.abs(n)===1?' Tag':' Tage');
-let year=curYear,entries=[],cfg={startYear:curYear,initialCarry:0},ready=false,col=null,armed=null,picking=false;
+let marks={},year=curYear,entries=[],cfg={startYear:curYear,initialCarry:0},ready=false,col=null,armed=null,picking=false;
 const lastYear=()=>Math.max(curYear+2,year,...entries.map(e=>+e.to.slice(0,4)+1));
 
 /* Speicher: privat pro Person in der Artifact-Datenbank, sonst im Browser */
 const KEY='urlaubskonto';
-function saveLocal(){localStorage.setItem(KEY,JSON.stringify({entries,cfg}))}
+function saveLocal(){localStorage.setItem(KEY,JSON.stringify({entries,cfg,marks}))}
 async function put(id,data){ if(col){await col.doc(id).set(data)} else{ if(id==='settings')cfg=data;else entries=entries.filter(e=>e.id!==id).concat({...data,id});saveLocal();render()}}
 async function remove(id){ if(col){await col.doc(id).delete()} else{entries=entries.filter(e=>e.id!==id);saveLocal();render()}}
+ async function setMark(day,type){
+ if(col){if(type)await col.doc('m'+day).set({day,type});else await col.doc('m'+day).delete()}
+ else{if(type)marks[day]=type;else delete marks[day];saveLocal();render()}}
 const fail=()=>{$('status').hidden=false;$('status').textContent='Speichern hat nicht geklappt. Bitte lade die Seite neu und versuche es noch einmal.'};
 function localMode(){
- try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s){entries=s.entries||[];cfg=s.cfg||cfg}saveLocal();$('status').textContent='Deine Einträge werden nur auf diesem Gerät gespeichert.'}
+ try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s){entries=s.entries||[];cfg=s.cfg||cfg;marks=s.marks||{}}saveLocal();$('status').textContent='Deine Einträge werden nur auf diesem Gerät gespeichert.'}
  catch{$('status').textContent='Hier kann nichts dauerhaft gespeichert werden.'}
  ready=true;fillSettings();render()}
 async function boot(){
@@ -183,8 +202,8 @@ async function boot(){
   col=db.collection('data/users/'+uid);
   const timer=setTimeout(()=>{if(!ready)$('status').textContent='Das Laden dauert ungewöhnlich lange.'},10000);
   col.onSnapshot(snap=>{
-   clearTimeout(timer);entries=[];let c=null;
-   snap.docs.forEach(d=>{const v=d.data();if(d.id==='settings')c=v;else if(v.from&&v.to)entries.push({...v,id:d.id})});
+   clearTimeout(timer);entries=[];marks={};let c=null;
+   snap.docs.forEach(d=>{const v=d.data();if(d.id==='settings')c=v;else if(v.from&&v.to)entries.push({...v,id:d.id});else if(v.day&&(v.type==='K'||v.type==='A'))marks[v.day]=v.type});
    if(c)cfg={startYear:+c.startYear,initialCarry:+c.initialCarry};
    if(!ready)fillSettings();
    ready=true;$('status').hidden=true;render()},
@@ -198,7 +217,7 @@ function render(){
  $('today').textContent='Heute ist '+wd(today)+', '+fmt(today)+' · Baden-Württemberg';
  $('year').textContent=year;$('prev').disabled=year<=cfg.startYear;
  $('add').disabled=$('save').disabled=!ready;
- const all=accounts(entries,cfg,lastYear(),today),a=all[year];
+ const all=accounts(entries,cfg,lastYear(),today,marks),a=all[year];
  $('restTitle').textContent='Resturlaub '+year+(year===curYear?' (aktuelles Jahr)':'');
  $('rest').textContent=ready&&a?a.rest:'–';$('rest').className='big';
  const hue=ready&&a?Math.round(Math.max(0,Math.min(30,a.rest))/30*120):120;
@@ -218,6 +237,9 @@ function render(){
  else if(a.carryLeft>0&&!a.expired){msg=tage(a.carryLeft)+' aus '+(year-1)+' verfallen am 01.10.'+year+', wenn du sie nicht bis zum 30.09. nimmst.';bad=year===curYear}
  else if(a.own>0&&year>=curYear)msg=tage(a.own)+' aus '+year+' gehen nach '+(year+1)+' über (Stand jetzt) und müssen bis 30.09.'+(year+1)+' genommen sein.';
  h.hidden=!ready||!msg;h.textContent=msg;h.className='note'+(bad?' bad':'');
+ const cnt=t=>Object.keys(marks).filter(d=>d.startsWith(year+'-')&&marks[d]===t&&!isWeekend(d)&&!holidays(year)[d]).length;
+ const k=cnt('K'),a2=cnt('A');$('cntK').textContent=ready?k:'–';$('cntA').textContent=ready?a2:'–';
+ $('subK').textContent=(k===1?'Tag':'Tage')+' in '+year;$('subA').textContent=(a2===1?'Tag':'Tage')+' in '+year;
  renderList();renderCal();renderPreview();
 }
 function renderList(){
@@ -227,7 +249,7 @@ function renderList(){
  for(const e of mine){
   const li=el('li'),l=el('div',e.from===e.to?fmt(e.from):fmt(e.from)+' – '+fmt(e.to));
   l.append(el('small',[e.note,e.to<=today?'genommen':e.from>today?'geplant':'läuft'].filter(Boolean).join(' · ')));
-  const r=el('div',null,'right'),n=range(e.from,e.to).filter(d=>d.startsWith(year+'-')&&isWorkday(d)).length;
+  const r=el('div',null,'right'),n=range(e.from,e.to).filter(d=>d.startsWith(year+'-')&&isWorkday(d)&&!marks[d]).length;
   const b=el('button',armed===e.id?'Wirklich löschen?':'Löschen');
   b.onclick=()=>{if(armed===e.id){armed=null;remove(e.id).catch(fail)}else{armed=e.id;renderList()}};
   r.append(el('span',tage(n)),b);li.append(l,r);U.append(li)}
@@ -264,7 +286,7 @@ function renderPreview(){
  if(!c.work){P.textContent=c.error||c.msg;P.style.color=c.error?'var(--bad)':'';return}
  let t=wd(c.from)+', '+fmt(c.from)+(c.to>c.from?' bis '+wd(c.to)+', '+fmt(c.to):'')+': benötigt '+tage(c.work.length)+' Urlaub.';
  if(c.free.length)t+=' Frei sind ohnehin: '+c.free.map(d=>holidays(+d.slice(0,4))[d]).join(', ')+'.';
- const last=Math.max(lastYear(),+c.to.slice(0,4)+1),before=accounts(entries,cfg,last,today),after=accounts(entries.concat(c),cfg,last,today);
+ const last=Math.max(lastYear(),+c.to.slice(0,4)+1),before=accounts(entries,cfg,last,today,marks),after=accounts(entries.concat(c),cfg,last,today,marks);
  const over=Object.keys(after).find(y=>after[y].own<0&&after[y].own<(before[y]?.own??ANNUAL));
  if(over)t+=' Achtung: Damit ist dein Anspruch '+over+' überzogen.';
  P.textContent=t;P.style.color=over?'var(--bad)':'';
@@ -279,10 +301,18 @@ function renderCal(){
   for(let i=0;i<(first.getUTCDay()+6)%7;i++)g.append(el('span'));
   for(let s=iso(first);D(s).getUTCMonth()===m;s=addDays(s,1)){
    const hol=holidays(year)[s],b=el('button',+s.slice(8));b.type='button';
-   const cls=[vac.has(s)?'vac':hol?'hol':isWeekend(s)?'we':''];
+   const mk=marks[s],cls=[mk==='K'?'sick':mk==='A'?'abs':vac.has(s)?'vac':hol?'hol':isWeekend(s)?'we':''];
    if(s===today)cls.push('today');if(f&&s>=f&&s<=t)cls.push('sel');
-   b.className=cls.join(' ').trim();b.title=wd(s)+', '+fmt(s)+(hol?' · '+hol:'')+(vac.has(s)?' · Urlaub':'');b.setAttribute('aria-label',b.title);
-   b.onclick=()=>{if(picking&&s>=inputs().from){$('to').value=fmt(s);picking=false}else{$('from').value=fmt(s);$('to').value='';picking=true}renderCal();renderPreview()};
+   b.className=cls.join(' ').trim();b.title=wd(s)+', '+fmt(s)+(hol?' · '+hol:'')+(mk==='K'?' · Krank':mk==='A'?' · Abwesend':vac.has(s)?' · Urlaub':'');b.setAttribute('aria-label',b.title);
+   let timer=null,sx=0,sy=0,long=false;
+   const stop=()=>{clearTimeout(timer);timer=null};
+   b.onpointerdown=ev=>{if(ev.button>0)return;long=false;sx=ev.clientX;sy=ev.clientY;stop();
+    timer=setTimeout(()=>{long=true;timer=null;try{navigator.vibrate?.(15)}catch{}openMenu(s,b)},500)};
+   b.onpointermove=ev=>{if(timer&&Math.hypot(ev.clientX-sx,ev.clientY-sy)>10)stop()};
+   b.onpointerup=b.onpointercancel=b.onpointerleave=stop;
+   b.oncontextmenu=ev=>ev.preventDefault();
+   b.onclick=()=>{if(long){long=false;return}
+    if(picking&&s>=inputs().from){$('to').value=fmt(s);picking=false}else{$('from').value=fmt(s);$('to').value='';picking=true}renderCal();renderPreview()};
    g.append(b)}
   C.append(box)}
  $('holTitle').textContent='Feiertage und freie Tage '+year;
@@ -291,6 +321,26 @@ function renderCal(){
 }
 $('prev').onclick=()=>{year--;armed=null;render()};
 $('next').onclick=()=>{year++;armed=null;render()};
+let menuEl=null;
+function closeMenu(){menuEl?.remove();menuEl=null}
+function openMenu(day,anchor){
+ closeMenu();
+ const m=el('div',null,'menu');m.setAttribute('role','dialog');m.setAttribute('aria-label','Tag markieren');
+ m.append(el('div',wd(day)+', '+fmt(day),'t'));
+ const o=el('div',null,'opts');
+ const mk=(t,label,cls)=>{const b=el('button',t,cls);b.type='button';b.setAttribute('aria-label',label);
+  b.onclick=()=>{closeMenu();if(ready)setMark(day,t).catch(fail)};return b};
+ o.append(mk('K','Krank','k'),mk('A','Abwesend','a'));m.append(o);
+ if(marks[day]){const b=el('button','Markierung entfernen','rm');b.type='button';b.onclick=()=>{closeMenu();if(ready)setMark(day,null).catch(fail)};m.append(b)}
+ document.body.append(m);menuEl=m;
+ const r=anchor.getBoundingClientRect(),w=m.offsetWidth,h=m.offsetHeight;
+ m.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2))+'px';
+ m.style.top=(r.top-h-8>8?r.top-h-8:Math.min(innerHeight-h-8,r.bottom+8))+'px';
+ m.querySelector('button').focus();
+}
+document.addEventListener('pointerdown',ev=>{if(menuEl&&!menuEl.contains(ev.target)&&!ev.target.closest('.month'))closeMenu()});
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape')closeMenu()});
+addEventListener('scroll',closeMenu,{passive:true});
 $('now').onclick=()=>{year=curYear;armed=null;render()};
 const refresh=()=>{picking=false;renderCal();renderPreview()};
 ['from','to'].forEach(i=>{
@@ -315,7 +365,7 @@ boot();
 <script>
 $('export').onclick=async()=>{
  const name='Urlaubskonto-Sicherung-'+today+'.json';
- const file=new File([JSON.stringify({app:'urlaubskonto',entries,cfg},null,1)],name,{type:'application/json'});
+ const file=new File([JSON.stringify({app:'urlaubskonto',entries,cfg,marks},null,1)],name,{type:'application/json'});
  if(navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file]});return}catch(e){if(e.name==='AbortError')return}}
  const a=el('a');a.href=URL.createObjectURL(file);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
 $('import').onchange=async ev=>{
@@ -324,7 +374,7 @@ $('import').onchange=async ev=>{
   const b=JSON.parse(await f.text()),ok=d=>/^\d{4}-\d{2}-\d{2}$/.test(d)&&!isNaN(D(d));
   if(b.app!=='urlaubskonto'||!b.entries.every(e=>ok(e.from)&&ok(e.to)&&e.from<=e.to)||!Number.isInteger(b.cfg.startYear)||!Number.isInteger(b.cfg.initialCarry))throw 0;
   if(confirm(b.entries.length+' Einträge einlesen und die jetzigen ersetzen?')){
-   entries=b.entries;cfg=b.cfg;saveLocal();fillSettings();render();$('backupMsg').textContent='Sicherung eingelesen.'}
+   entries=b.entries;cfg=b.cfg;marks=b.marks||{};saveLocal();fillSettings();render();$('backupMsg').textContent='Sicherung eingelesen.'}
  }catch{$('backupMsg').textContent='Diese Datei ist keine gültige Urlaubskonto-Sicherung.'}
  ev.target.value=''};
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
