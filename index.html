@@ -385,6 +385,9 @@ function openRange(){
  document.body.append(ov);rgRender();
  (sh.querySelector('.edge')||sh.querySelector('.mg button')).focus();
 }
+function rgPaint(){
+ const end=rg.e||(rg.s&&rg.h>rg.s?rg.h:'');
+ $('rgMonths').querySelectorAll('button').forEach(x=>{const d=x.dataset.d;x.classList.toggle('in',!!(rg.s&&end&&d>rg.s&&d<end))})}
 function rgRender(){
  const M=$('rgMonths');if(!M||!rg)return;M.replaceChildren();
  const n=innerWidth>=640?2:1,end=rg.e||(rg.s&&rg.h>rg.s?rg.h:'');
@@ -409,7 +412,7 @@ function rgRender(){
     else if(s<rg.s){rg.s=s}
     else if(s>rg.s){rg.e=s}
     rg.h='';rgRender();$('rgMonths').querySelector('.edge')?.focus?.()};
-   b.onmouseenter=()=>{if(rg.s&&!rg.e&&rg.h!==s){rg.h=s;rgRender()}};
+   b.dataset.d=s;b.onpointerenter=ev=>{if(ev.pointerType==='mouse'&&rg.s&&!rg.e&&rg.h!==s){rg.h=s;rgPaint()}};
    g.append(b)}
   M.append(g)}
  const S=$('rgSum'),s=rg.s,e=rg.e;S.replaceChildren();
