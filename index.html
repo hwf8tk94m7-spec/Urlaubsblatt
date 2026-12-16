@@ -13,9 +13,9 @@
 <style>
 /* Layout: Jahreswahl, Kontostand mit Rechnung, Eintragen + Liste, Jahreskalender */
 :root{--bg:#f3f6f7;--card:#fff;--fg:#14262d;--muted:#556a72;--line:#d5dfe2;--accent:#0b6e7f;--on-accent:#fff;--vac:#0b6e7f;--hol:#f4d58a;--on-hol:#473300;--bad:#b3382c;--off:#e6ecee;
---sick:#c0392b;--abs:#2e8b4a;--sl:34%;--ss:80%;--display:'Space Grotesk',system-ui,sans-serif;--body:'Inter',system-ui,sans-serif}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e171b;--card:#162329;--fg:#e4eef0;--muted:#97adb4;--line:#2a3c43;--accent:#52c0d1;--on-accent:#062228;--vac:#52c0d1;--hol:#6d5518;--on-hol:#ffeab0;--bad:#ff8a7c;--off:#213137;--sick:#e0574a;--abs:#3fae63;--sl:60%;--ss:70%;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#0e171b;--card:#162329;--fg:#e4eef0;--muted:#97adb4;--line:#2a3c43;--accent:#52c0d1;--on-accent:#062228;--vac:#52c0d1;--hol:#6d5518;--on-hol:#ffeab0;--bad:#ff8a7c;--off:#213137;--sick:#e0574a;--abs:#3fae63;--sl:60%;--ss:70%;color-scheme:dark}
+--range:#d3eaee;--sick:#c0392b;--abs:#2e8b4a;--sl:34%;--ss:80%;--display:'Space Grotesk',system-ui,sans-serif;--body:'Inter',system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e171b;--card:#162329;--fg:#e4eef0;--muted:#97adb4;--line:#2a3c43;--accent:#52c0d1;--on-accent:#062228;--vac:#52c0d1;--hol:#6d5518;--on-hol:#ffeab0;--bad:#ff8a7c;--off:#213137;--range:#1f4650;--sick:#e0574a;--abs:#3fae63;--sl:60%;--ss:70%;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e171b;--card:#162329;--fg:#e4eef0;--muted:#97adb4;--line:#2a3c43;--accent:#52c0d1;--on-accent:#062228;--vac:#52c0d1;--hol:#6d5518;--on-hol:#ffeab0;--bad:#ff8a7c;--off:#213137;--range:#1f4650;--sick:#e0574a;--abs:#3fae63;--sl:60%;--ss:70%;color-scheme:dark}
 *{box-sizing:border-box}
 html{overflow-x:hidden;max-width:100%;-webkit-text-size-adjust:100%}
 body{overflow-x:hidden;max-width:100%;overscroll-behavior-x:none}
@@ -57,10 +57,7 @@ input{background:var(--bg);border:1px solid var(--line);border-radius:6px;paddin
 .wide{grid-column:1/-1}
 .field{display:grid;gap:3px;min-width:0}
 .datebox{display:flex;gap:4px}
-.pick{position:relative;flex:none;width:40px;display:grid;place-items:center;border:1px solid var(--line);border-radius:6px}
-.pick input{position:absolute;inset:0;opacity:0;padding:0;cursor:pointer}
-.pick input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;cursor:pointer}
-.pick:focus-within{outline:2px solid var(--accent)}
+.pickbtn{flex:none;width:44px;padding:0;font-size:18px}
 @media (max-width:480px){#form{grid-template-columns:minmax(0,1fr)}}
 ul{list-style:none;margin:0;padding:0}
 li{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)}
@@ -86,6 +83,30 @@ details>*:not(summary){margin-top:12px}
 .tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 .tile h2{margin-bottom:4px}
 .num{font:700 44px/1.1 var(--display)}
+.ov{position:fixed;inset:0;z-index:30;background:rgba(5,15,20,.55);display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--card);color:var(--fg);width:100%;max-width:720px;max-height:100%;overflow-y:auto;overflow-x:hidden;border-radius:16px 16px 0 0;padding:16px max(16px,env(safe-area-inset-left,0px)) calc(16px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-right,0px));display:grid;gap:12px}
+@media (min-width:640px){.ov{align-items:center;padding:16px}.sheet{border-radius:16px;max-height:calc(100% - 32px)}}
+.sheet header{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.sheet header .nav{display:flex;gap:6px}
+.sheet header .nav button{width:40px;height:40px;padding:0;font-size:20px;border-radius:50%}
+.months{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px}
+.mg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px 0;text-align:center}
+.mg h3{grid-column:1/-1;font-size:15px;margin-bottom:6px;text-align:center}
+.mg span{font-size:11px;color:var(--muted);padding-bottom:4px}
+.mg button{height:42px;padding:0;border:0;border-radius:0;background:transparent;font-size:14px;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+.mg .we{color:var(--muted)}
+.mg .hol{background:var(--hol);color:var(--on-hol);border-radius:6px}
+.mg .vac{background:var(--vac);color:var(--on-accent);border-radius:6px;opacity:.55}
+.mg .sick{background:var(--sick);color:#fff;border-radius:6px}
+.mg .abs{background:var(--abs);color:#fff;border-radius:6px}
+.mg .tdy{font-weight:700;text-decoration:underline}
+.mg .in{background:var(--range);color:var(--fg);border-radius:0}
+.mg .edge{position:relative;isolation:isolate;background:transparent;color:var(--on-accent);font-weight:700;border-radius:0}
+.mg .edge::before{content:"";position:absolute;z-index:-1;top:50%;left:50%;width:40px;height:40px;transform:translate(-50%,-50%);border-radius:50%;background:var(--accent)}
+.mg .edge.l{background:linear-gradient(90deg,transparent 50%,var(--range) 50%)}
+.mg .edge.r:not(.l){background:linear-gradient(270deg,transparent 50%,var(--range) 50%)}
+.rgsum{min-height:44px}
+.rgbtns{display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap}
 .menu{position:fixed;z-index:20;display:flex;flex-direction:column;gap:8px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;box-shadow:0 8px 28px rgba(0,0,0,.28)}
 .menu .t{font-size:12px;color:var(--muted);white-space:nowrap}
 .menu .opts{display:flex;gap:14px}
@@ -110,8 +131,8 @@ input{font-size:16px!important}
   <section>
     <h2>Urlaub eintragen</h2>
     <form id="form" novalidate>
-      <div class="field"><label for="from">Von</label><div class="datebox"><input type="text" id="from" inputmode="decimal" autocomplete="off" placeholder="TT.MM.JJJJ" enterkeyhint="done"><span class="pick">📅<input type="date" id="fromPick" aria-label="Von: im Kalender wählen"></span></div></div>
-      <div class="field"><label for="to">Bis (leer = ein Tag)</label><div class="datebox"><input type="text" id="to" inputmode="decimal" autocomplete="off" placeholder="TT.MM.JJJJ" enterkeyhint="done"><span class="pick">📅<input type="date" id="toPick" aria-label="Bis (leer = ein Tag): im Kalender wählen"></span></div></div>
+      <div class="field"><label for="from">Von</label><div class="datebox"><input type="text" id="from" inputmode="decimal" autocomplete="off" placeholder="TT.MM.JJJJ" enterkeyhint="done"><button type="button" class="pickbtn" id="fromPick" aria-label="Urlaubszeitraum im Kalender wählen">📅</button></div></div>
+      <div class="field"><label for="to">Bis (leer = ein Tag)</label><div class="datebox"><input type="text" id="to" inputmode="decimal" autocomplete="off" placeholder="TT.MM.JJJJ" enterkeyhint="done"><button type="button" class="pickbtn" id="toPick" aria-label="Urlaubszeitraum im Kalender wählen">📅</button></div></div>
       <label class="wide">Notiz (optional)<input id="note" maxlength="80" placeholder="z. B. Sommerurlaub"></label>
       <div class="wide muted" id="preview" aria-live="polite"></div>
       <button class="primary wide" id="add" disabled>Urlaub eintragen</button>
@@ -270,7 +291,7 @@ function inputs(){
  return{from,to}}
 function candidate(){
  const v=inputs(),from=v.from,to=v.to===''?from:v.to;
- if(from===''&&v.to==='')return{msg:'Datum eintippen (z. B. 21.12.2026) oder über 📅 wählen. Enter trägt ein.'};
+ if(from===''&&v.to==='')return{msg:'Datum eintippen (z. B. 21.12.2026) oder über 📅 den Zeitraum markieren. Enter trägt ein.'};
  if(!from||!to)return{error:'Bitte ein gültiges Datum als TT.MM.JJJJ eingeben'+(from===''?' (Feld „Von“).':'.')};
  if(to<from)return{error:'„Bis“ liegt vor „Von“.'};
  if(+from.slice(0,4)<cfg.startYear)return{error:'Das liegt vor '+cfg.startYear+'. Ändere dafür das erste erfasste Jahr in den Einstellungen.'};
@@ -341,14 +362,73 @@ function openMenu(day,anchor){
 document.addEventListener('pointerdown',ev=>{if(menuEl&&!menuEl.contains(ev.target)&&!ev.target.closest('.month'))closeMenu()});
 document.addEventListener('keydown',ev=>{if(ev.key==='Escape')closeMenu()});
 addEventListener('scroll',closeMenu,{passive:true});
+let rg=null;
+function openRange(){
+ const v=inputs(),opener=document.activeElement,s0=v.from||'';
+ const base=s0||(year===curYear?today:year+'-01-01');
+ rg={s:s0,e:(s0&&v.to&&v.to>s0)?v.to:'',vm:base.slice(0,8)+'01',h:''};
+ const ov=el('div',null,'ov'),sh=el('div',null,'sheet');ov.append(sh);
+ sh.setAttribute('role','dialog');sh.setAttribute('aria-modal','true');sh.setAttribute('aria-label','Urlaubszeitraum wählen');
+ const head=el('header'),nav=el('div',null,'nav');head.append(el('h2','Urlaub von – bis'),nav);
+ const mv=(n,t,l)=>{const b=el('button',t);b.type='button';b.setAttribute('aria-label',l);b.onclick=()=>{const d=D(rg.vm);d.setUTCMonth(d.getUTCMonth()+n);rg.vm=iso(d);rgRender()};return b};
+ nav.append(mv(-1,'‹','Voriger Monat'),mv(1,'›','Nächster Monat'));
+ const months=el('div',null,'months');months.id='rgMonths';
+ const sum=el('div',null,'rgsum');sum.id='rgSum';sum.setAttribute('aria-live','polite');
+ const bt=el('div',null,'rgbtns'),clr=el('button','Auswahl löschen'),ok=el('button','Übernehmen','primary');ok.id='rgOk';
+ clr.type=ok.type='button';bt.append(clr,ok);sh.append(head,months,sum,bt);
+ const close=()=>{ov.remove();document.removeEventListener('keydown',esc);rg=null;opener?.focus?.()};
+ const esc=ev=>{if(ev.key==='Escape')close()};
+ document.addEventListener('keydown',esc);
+ ov.addEventListener('pointerdown',ev=>{if(ev.target===ov)close()});
+ clr.onclick=()=>{rg.s=rg.e=rg.h='';rgRender()};
+ ok.onclick=()=>{if(!rg.s)return;$('from').value=fmt(rg.s);$('to').value=rg.e?fmt(rg.e):'';picking=false;year=+rg.s.slice(0,4);close();render();$('add').focus()};
+ document.body.append(ov);rgRender();
+ (sh.querySelector('.edge')||sh.querySelector('.mg button')).focus();
+}
+function rgRender(){
+ const M=$('rgMonths');if(!M||!rg)return;M.replaceChildren();
+ const n=innerWidth>=640?2:1,end=rg.e||(rg.s&&rg.h>rg.s?rg.h:'');
+ const vac=new Set(entries.flatMap(e=>range(e.from,e.to).filter(isWorkday)));
+ for(let k=0;k<n;k++){
+  const f=D(rg.vm);f.setUTCMonth(f.getUTCMonth()+k);const first=iso(f),y=+first.slice(0,4),m=f.getUTCMonth();
+  const g=el('div',null,'mg');g.append(el('h3',f.toLocaleDateString('de-DE',{month:'long',year:'numeric',timeZone:'UTC'})));
+  ['Mo','Di','Mi','Do','Fr','Sa','So'].forEach(x=>g.append(el('span',x)));
+  for(let i=0;i<(f.getUTCDay()+6)%7;i++)g.append(el('span'));
+  for(let s=first;D(s).getUTCMonth()===m;s=addDays(s,1)){
+   const b=el('button',+s.slice(8));b.type='button';
+   const hol=holidays(y)[s],mk=marks[s],c=[];
+   if(mk==='K')c.push('sick');else if(mk==='A')c.push('abs');else if(vac.has(s))c.push('vac');else if(hol)c.push('hol');else if(isWeekend(s))c.push('we');
+   if(s===today)c.push('tdy');
+   const sel=s===rg.s||s===end;
+   if(rg.s&&end&&s>rg.s&&s<end)c.push('in');
+   if(sel){c.push('edge');if(end&&s===rg.s)c.push('l');if(s===end)c.push('r')}
+   b.className=c.join(' ');b.setAttribute('aria-label',wd(s)+', '+fmt(s)+(hol?' · '+hol:'')+(sel?' · ausgewählt':''));
+   if(sel)b.setAttribute('aria-pressed','true');
+   b.onclick=()=>{
+    if(!rg.s||rg.e){rg.s=s;rg.e=''}
+    else if(s<rg.s){rg.s=s}
+    else if(s>rg.s){rg.e=s}
+    rg.h='';rgRender();$('rgMonths').querySelector('.edge')?.focus?.()};
+   b.onmouseenter=()=>{if(rg.s&&!rg.e&&rg.h!==s){rg.h=s;rgRender()}};
+   g.append(b)}
+  M.append(g)}
+ const S=$('rgSum'),s=rg.s,e=rg.e;S.replaceChildren();
+ if(!s){S.textContent='Tippe auf den ersten Urlaubstag, dann auf den letzten.';$('rgOk').disabled=true;return}
+ $('rgOk').disabled=false;
+ const all=range(s,e||s),work=all.filter(d=>isWorkday(d)&&!marks[d]),free=all.filter(d=>!isWeekend(d)&&!isWorkday(d));
+ const strong=el('strong',wd(s)+', '+fmt(s)+(e?' – '+wd(e)+', '+fmt(e):''));
+ const clash=entries.find(x=>x.from<=(e||s)&&x.to>=s);
+ const info=el('div',!e?'Tippe auf den letzten Tag oder übernimm diesen einen Tag.':work.length?'Benötigt '+tage(work.length)+' Urlaub'+(free.length?' · frei sind ohnehin: '+free.map(d=>holidays(+d.slice(0,4))[d]).join(', '):''):'Hier ist kein Urlaub nötig (Wochenende oder Feiertag).','muted');
+ S.append(strong,info);
+ if(clash){const w=el('div','Überschneidet sich mit dem Eintrag ab '+fmt(clash.from)+'.');w.style.color='var(--bad)';S.append(w)}
+}
+addEventListener('resize',()=>{if(rg)rgRender()});
 $('now').onclick=()=>{year=curYear;armed=null;render()};
 const refresh=()=>{picking=false;renderCal();renderPreview()};
 ['from','to'].forEach(i=>{
  $(i).oninput=refresh;
  $(i).onchange=()=>{const s=inputs()[i];if(s)$(i).value=fmt(s);refresh()};
- const p=$(i+'Pick');
- p.onclick=()=>{try{p.showPicker()}catch{}};
- p.onchange=()=>{if(p.value){$(i).value=fmt(p.value);refresh()}};
+$(i+'Pick').onclick=openRange;
 });
 $('form').onsubmit=ev=>{ev.preventDefault();const c=candidate();if(!ready||!c.work){renderPreview();return}
  const id='u'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),note=$('note').value.trim();
